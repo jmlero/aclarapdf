@@ -36,3 +36,7 @@ These must appear in the app or its documentation:
 ## Missing from the package
 
 The Mac library also contains LLVM **libc++** (Apache 2.0 with LLVM Exceptions), but the package has no license file for it. Add https://github.com/llvm/llvm-project/blob/main/libcxx/LICENSE.TXT to each release. The other platforms have not been checked.
+
+## Flutter app
+
+The app uses Flutter and the packages `ffi`, `file_selector` and `material_ui`, plus build tools that are not shipped. Flutter collects their license texts for its built-in license page. That page still has to be added to the app, together with the PDFium texts above.

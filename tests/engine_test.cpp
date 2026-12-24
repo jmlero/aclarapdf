@@ -26,14 +26,15 @@ std::string stream(const std::string& dictionary, const std::string& body) {
 }
 
 // Page 1 (200 x 100): text, a red square, and a form field drawn in green.
-// Page 2: the same size, rotated by 90 degrees.
+// Page 2: the same text and square, rotated by 90 degrees.
 void write_sample(const std::string& path) {
     const std::vector<std::string> objects = {
         "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [7 0 R] >> >>",
         "<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>",
         "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 100] /Contents 5 0 R /Annots [7 0 R]"
         " /Resources << /Font << /F1 6 0 R >> >> >>",
-        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 100] /Rotate 90 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 100] /Rotate 90"
+        " /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> >>",
         stream("", "1 0 0 rg 0 80 20 20 re f 0 g BT /F1 12 Tf 40 50 Td (Hello caf\\351 hello) Tj ET"),
         "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
         "<< /Type /Annot /Subtype /Widget /FT /Tx /T (name) /F 4 /Rect [180 0 200 20]"
@@ -122,7 +123,18 @@ int main() {
     CHECK(page.find("missing").empty());
     const auto matches = page.find("caf\xC3\xA9");
     CHECK(matches.size() == 1 && matches[0].start == 6 && matches[0].count == 4);
-    CHECK(matches[0].rects.size() == 1 && matches[0].rects[0].left > 40);
+    CHECK(matches[0].rects.size() == 1);
+
+    // Match positions are as displayed: the baseline is 50 points from both the
+    // top and the bottom of page 1, and "Hello" starts 40 points from the left.
+    const Rect flat = page.find("Hello", true).at(0).rects.at(0);
+    CHECK(flat.left > 39 && flat.left < 43 && flat.right > 60 && flat.right < 75);
+    CHECK(flat.top > 38 && flat.top < 44 && flat.bottom > 48 && flat.bottom < 54);
+    Page rotated;
+    CHECK(document.load_page(1, rotated) == Status::ok);
+    const Rect turned = rotated.find("Hello", true).at(0).rects.at(0);
+    CHECK(turned.top > 39 && turned.top < 43 && turned.bottom > 60 && turned.bottom < 75);
+    CHECK(turned.left > 46 && turned.left < 52 && turned.right > 56 && turned.right < 62);
 
     // Many threads can share the engine and get the same result.
     std::vector<std::thread> threads;

@@ -4,12 +4,15 @@ AclaraPDF is an open source PDF reader for macOS, Linux, Windows, Android and iP
 
 ## Layout
 
-- `engine/`: our C++20 layer over PDFium. `include/aclarapdf/engine.h` is the only public header.
+- `engine/`: our C++20 layer over PDFium. The public headers are `include/aclarapdf/engine.h` and its C version, `c_api.h`, which the Flutter app uses. Keep both, and `app/lib/engine/bindings.dart`, in step.
+- `app/`: the Flutter app for all platforms. `hook/build.dart` builds the engine into it.
+  - `lib/engine/`: C bindings, and `document.dart`, which runs PDFium in one worker isolate per file with a priority queue.
+  - `lib/viewer/`: layout and scrolling, tile cache, search and painting.
 - `cli/`: command line tool, also used for timing (`bench`).
-- `tests/`: engine tests. They write their own sample PDF.
+- `tests/`: tests for both headers. They write their own sample PDFs.
 - `scripts/fetch_pdfium.py`: downloads the pinned PDFium build into `third_party/pdfium/` (gitignored).
 
-Build and test commands are in `README.md`. Keep the build free of warnings.
+Build and test commands are in `README.md`. Keep the build free of warnings. For the app, run `dart analyze` and `flutter test` in `app/`. Set `ACLARAPDF_SCREENSHOTS=<folder>` to save screenshots from the tests.
 
 ## Rules
 

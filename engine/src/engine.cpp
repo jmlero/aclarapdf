@@ -98,6 +98,19 @@ std::string utf16_to_utf8(const std::vector<unsigned short>& in) {
     return out;
 }
 
+// Call with the PDFium lock held. FPDF_PageToDevice handles rotation and the crop
+// box but returns whole pixels, so ask for a page drawn at 64 pixels per point.
+Rect to_displayed(FPDF_PAGE page, PageSize size, const Rect& raw) {
+    const double units = std::min(64.0, 1e9 / std::max({size.width, size.height, 1.0}));
+    const int width = static_cast<int>(std::ceil(size.width * units));
+    const int height = static_cast<int>(std::ceil(size.height * units));
+    int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    FPDF_PageToDevice(page, 0, 0, width, height, 0, raw.left, raw.top, &x0, &y0);
+    FPDF_PageToDevice(page, 0, 0, width, height, 0, raw.right, raw.bottom, &x1, &y1);
+    return {std::min(x0, x1) / units, std::min(y0, y1) / units, std::max(x0, x1) / units,
+            std::max(y0, y1) / units};
+}
+
 int pause_if_cancelled(IFSDK_PAUSE* pause) {
     const auto* cancel = static_cast<const std::atomic<bool>*>(pause->user);
     return cancel && cancel->load(std::memory_order_relaxed);
@@ -299,7 +312,7 @@ std::vector<TextMatch> Page::find(std::string_view utf8, bool match_case) const 
         for (int i = 0; i < rects; ++i) {
             Rect rect;
             if (FPDFText_GetRect(text, i, &rect.left, &rect.top, &rect.right, &rect.bottom)) {
-                match.rects.push_back(rect);
+                match.rects.push_back(to_displayed(state_->page, state_->size, rect));
             }
         }
         matches.push_back(std::move(match));

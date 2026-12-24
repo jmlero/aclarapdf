@@ -6,18 +6,28 @@ It is built on [PDFium](https://pdfium.googlesource.com/pdfium/), the PDF engine
 
 ## Status
 
-Early. There is an engine layer and a command line tool. There is no app yet.
+Early. The Flutter app opens files, scrolls, zooms and searches in tests with the real engine. It has not been run as a finished Mac app yet.
 
 | Works | Not started |
 | :--- | :--- |
-| Drawing pages and tiles, with cancelling | The reader app on every platform |
-| Annotations and form field values | Filling in forms |
-| Text and search with match positions | Selecting and copying text |
-| Password protected files | Builds for Android and iPhone |
+| Scrolling, zoom and page navigation | Selecting and copying text |
+| Search with highlighted matches | Filling in forms |
+| Annotations and form field values | Outline, links and thumbnails |
+| Password protected files | Linux, Windows, Android and iPhone apps |
 
 PDF JavaScript and XFA forms are left out on purpose.
 
-## Build
+## App
+
+You need Flutter 3.50 or newer. Running on a Mac also needs the full Xcode.
+
+```sh
+cd app
+flutter test
+flutter run -d macos
+```
+
+## Engine and command line tool
 
 You need CMake 3.21+, Python 3 and a C++20 compiler. The first run downloads a pinned PDFium build and checks its SHA-256.
 
@@ -26,8 +36,6 @@ cmake -S . -B build
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
-
-## Command line tool
 
 ```sh
 build/aclarapdf info   file.pdf

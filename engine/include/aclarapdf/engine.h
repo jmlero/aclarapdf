@@ -34,7 +34,7 @@ struct PageSize {
     double height = 0;
 };
 
-// Unrotated PDF page coordinates in points. The origin is at the bottom left.
+// Points from the top left of the page as displayed, after rotation and cropping.
 struct Rect {
     double left = 0;
     double top = 0;
