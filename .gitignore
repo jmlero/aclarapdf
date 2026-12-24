@@ -1,0 +1,6 @@
+/build/
+/build-*/
+/third_party/pdfium/
+__pycache__/
+.DS_Store
+*.ppm
